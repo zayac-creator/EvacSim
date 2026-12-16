@@ -5,7 +5,8 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>EvacPlan</AssemblyName>
+    <AssemblyName>EvacSim</AssemblyName>
+    <Version>0.1.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);output/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>

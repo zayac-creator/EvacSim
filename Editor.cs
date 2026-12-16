@@ -590,7 +590,7 @@ internal sealed partial class Editor : Window
     private void Refresh()
     {
         canvas.ConstructionPreview = null;
-        Title = $"ЭвакПлан · {(path is null ? "Новый проект" : Path.GetFileName(path))}{(saved == revision ? "" : " *")}";
+        Title = $"EvacSim 0.1.0 · {(path is null ? "Новый проект" : Path.GetFileName(path))}{(saved == revision ? "" : " *")}";
         canvas.SelectedReference = selectedReference;
         canvas.ArcThrough = arcThrough;
         canvas.Refresh();
