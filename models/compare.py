@@ -1,0 +1,62 @@
+"""Build the three comparison charts from the published equipment metrics."""
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "data/equipment-pilot/metrics.json"
+NAMES = {"extinguisher": "Огнетушитель", "hose": "Пожарный кран", "sprinkler": "Спринклер"}
+METHODS = {"ridge": "Ridge Regression", "knn": "k-NN", "catboost": "CatBoost"}
+SPLITS = [("validation", "Проверка", "#3855BB"), ("test_by_method", "Тест", "#008575")]
+INK = "#132B43"
+
+
+def draw(kind, metrics):
+    fig = plt.figure(figsize=(12, 5.4), facecolor="white")
+
+    def label(x, y, text, size=12, color=INK, weight="normal"):
+        fig.text(x, y, text, fontsize=size, color=color, weight=weight, va="center")
+
+    label(.035, .93, "EVACSIM    /    РАЗМЕЩЕНИЕ ОБОРУДОВАНИЯ", 11, "#3855BB", "bold")
+    label(.035, .82, NAMES[kind], 24, weight="bold")
+    for i, (_, title, color) in enumerate(SPLITS):
+        x = .645 + .185*i
+        fig.add_artist(Rectangle((x, .811), .014, .027, color=color))
+        label(x+.023, .825, title, 13)
+    label(.035, .707, "Модель", 13, weight="bold")
+    for j, (metric, title) in enumerate([
+        ("top1_loss", "Потеря покрытия, п. п."),
+        ("mae", "Ошибка прогноза (MAE), п. п."),
+    ]):
+        left = .225 + j*.39
+        label(left, .707, title, 13, weight="bold")
+        ax = fig.add_axes([left, .19, .35, .47])
+        ax.set(xlim=(0, 13.5), ylim=(-.5, 2.5), xticks=range(0, 13, 3), yticks=[])
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, colors="#50657B", labelsize=11)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="#DFE6EF")
+        for row, (key, method) in enumerate(METHODS.items()):
+            if not j:
+                label(.035, .19 + (2.5-row)*.47/3, method, 13)
+            for i, (split, _, color) in enumerate(SPLITS):
+                value = metrics[split][key][metric]*100
+                y = 2-row + (.16 if i == 0 else -.16)
+                ax.barh(y, value, height=.235, color=color)
+                if value == 0:
+                    ax.scatter(0, y, s=25, color=color, clip_on=False)
+                text = f"{value:.3f}".replace(".", ",") if j else f"{value:g}"
+                ax.text(value+.22, y, text, color=color, va="center", weight="bold", fontsize=11)
+    label(.035, .058, "Меньше — лучше     •     40 планов для обучения     /     10 для проверки     /     10 для теста", 12, "#42586D")
+    fig.savefig(HERE / f"{kind}.png", dpi=160)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    data = json.loads(DATA.read_text(encoding="utf8"))
+    for kind in NAMES:
+        draw(kind, data[kind])
