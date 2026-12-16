@@ -167,6 +167,12 @@ def panel(layout, scene, preview, elapsed, offset):
         box.prop(settings, "slice_enabled")
         if settings.slice_enabled:
             box.prop(settings, "slice_z")
+        if settings.layer == "FLOW":
+            box.prop(settings, "flow_tail")
+            box.label(text="Синий · край потока")
+            box.label(text="Зелёный · отдельные люди")
+            box.label(text="Жёлтый → красный · скопление")
+            box.label(text="Цвет показывает относительную нагрузку")
         if settings.layer == "DENSITY":
             counts = density(preview[1], elapsed, meters_per_unit(scene))
             peak = max((n for (_, _, z), n in counts.items() if visible(settings, z)), default=0)
@@ -191,6 +197,8 @@ def panel(layout, scene, preview, elapsed, offset):
                 n = bisect_right(times,elapsed)
                 box.label(text=f"{name} · {n} / {n-bisect_right(times,elapsed-1)}")
         box.operator("evacplan.export_history", icon="EXPORT")
+    else:
+        box.label(text="Поток людей · запустите эвакуацию")
     box.operator("evacplan.load_devices", text="Датчики FDS · _devc.csv", icon="IMPORT")
     data = devices.get(scene.as_pointer())
     if data:

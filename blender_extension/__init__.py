@@ -17,6 +17,7 @@ from bpy.types import Operator, Panel, PropertyGroup
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix, Vector
 
+from . import people_flow, site_checks
 from .simulation import TRIALS, distances, simulate, fire_history, smoke_sprinklers
 from .analysis_results import DEPARTURE_INTERVAL, summarize
 from . import building_fire, review, designer, solver, presets, playback, dynamics, publish, fds_motion, risk
@@ -619,7 +620,7 @@ def draw_walkthrough(shader, preview, movers, elapsed, events):
             for offset in (-0.009, 0, 0.009):
                 lift = Vector((offset, offset, 0.045)) * height
                 batch_for_shader(shader, "LINE_STRIP", {"pos": [p + lift for p in hose]}).draw(shader)
-        if distance > 0:
+        if distance > 0 and bpy.context.scene.evacplan_simulation.layer != "FLOW":
             end = bisect_right(lengths, distance)
             trail = list(path[:end])
             if distance < lengths[-1]:
@@ -864,7 +865,9 @@ def draw_exit_volumes():
     try:
         building = _building_fires.get(context.scene.as_pointer())
         settings = context.scene.evacplan_simulation if preview else None
-        if preview and settings.layer == "DENSITY":
+        if preview and settings.layer == "FLOW":
+            people_flow.draw(preview[1], elapsed, meters_per_unit(context.scene), settings)
+        elif preview and settings.layer == "DENSITY":
             unit = meters_per_unit(context.scene)
             draw_map(shader,review.density(preview[1],elapsed,unit),unit,settings,True)
         elif preview and building:
@@ -995,6 +998,13 @@ def set_playhead(self, value):
 
 
 class EvacPlanSimulationSettings(PropertyGroup):
+    flow_tail: FloatProperty(name="След движения, с", default=1.5, min=0, max=5)
+    gap_target: FloatProperty(name="Заданное расстояние, м", min=0, precision=3)
+    gap_pair: StringProperty(options={"SKIP_SAVE"})
+    gap_value: FloatProperty(options={"SKIP_SAVE"})
+    site_kind: EnumProperty(name="Объект", items=[
+        ("CIVIL","Гражданский · офис","Предварительный расчёт для офиса"),
+        ("INDUSTRIAL","Производственный","Учебная оценка по частотам событий")])
     glass_break: BoolProperty(name="Разрушение стёкол от нагрева",default=True)
     glass_temperature: FloatProperty(name="Порог стекла, °C",default=180,min=21,max=1200,precision=0,
         description="Условная температура сценария. У датчиков FDS используется температура газа")
@@ -1062,6 +1072,7 @@ class EvacPlanSimulationSettings(PropertyGroup):
         ("ALL","Огонь, дым и вода",""), ("FIRE","Только огонь",""),
         ("SMOKE","Только дым",""), ("ARRIVAL","Время прихода дыма",""),
         ("HEAT","Нагрев · условный",""),("DANGER","Опасность · огонь и дым",""),("DENSITY","Плотность людей",""),
+        ("FLOW","Поток людей","Скопления и недавние траектории людей"),
         ("FDS","FDS · проходимость","Влияние температуры и видимости на движение"),
         ("CO","FDS · угарный газ","CO"),("CO2","FDS · углекислый газ","CO₂"),
         ("O2","FDS · кислород","O₂")],
@@ -2313,7 +2324,16 @@ class EVACPLAN_PT_scenario(Panel):
         header.label(text="Индивидуальный пожарный риск")
         if body:
             engineering.panel(body,context.scene)
-            risk.panel(body,context.scene)
+            cfg = context.scene.evacplan_simulation
+            body.prop(cfg,"site_kind")
+            if cfg.site_kind == "CIVIL":
+                risk.panel(body,context.scene)
+            else:
+                site_checks.industrial_panel(body,context.scene)
+        header,body = layout.panel("ep_gap",default_closed=True)
+        header.label(text="Противопожарные расстояния")
+        if body:
+            site_checks.gap_panel(body,context.scene.evacplan_simulation)
         header, body = layout.panel("ep_design",default_closed=False)
         header.label(text="Новые выходы · ИИ",icon="LIGHT")
         if body:
@@ -2637,6 +2657,7 @@ class EVACPLAN_PT_scenario(Panel):
 
 
 CLASSES = (
+    site_checks.Scenario, site_checks.EditScenario, site_checks.Measure,
     advanced.Probe,
     audit.Audit,audit.Apply,audit.Jobs,audit.Merge,audit.Ignitions,
     cad.Import,cad.Recognize,web_report.Web,
@@ -2664,6 +2685,7 @@ def register():
         bpy.utils.register_class(cls)
     bpy.types.Object.evacplan_marker = PointerProperty(type=EvacPlanMarker)
     bpy.types.Scene.evacplan_simulation = PointerProperty(type=EvacPlanSimulationSettings)
+    bpy.types.Scene.ep_industrial = bpy.props.CollectionProperty(type=site_checks.Scenario)
     bpy.types.Scene.ep_cases = bpy.props.CollectionProperty(type=risk.Case)
     bpy.types.Scene.ep_index = IntProperty(min=0)
     bpy.app.handlers.load_post.append(upgrade_markers)
@@ -2694,6 +2716,7 @@ def unregister():
     if bpy.app.timers.is_registered(solver.refresh):
         bpy.app.timers.unregister(solver.refresh)
     del bpy.types.Scene.evacplan_simulation
+    del bpy.types.Scene.ep_industrial
     del bpy.types.Scene.ep_cases
     del bpy.types.Scene.ep_index
     del bpy.types.Object.evacplan_marker
