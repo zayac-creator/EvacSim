@@ -1,6 +1,6 @@
 # EvacSim 0.1.0
 
-[EvacSim на GitHub](https://github.com/zayac-creator/EvacSim) · [Датасеты](data/) · [Автор](https://github.com/zayac-creator)
+[EvacSim на GitHub](https://github.com/zayac-creator/EvacSim) · [Датасеты](data/) · [Обученные модели](models/) · [Автор](https://github.com/zayac-creator)
 
 Учебный симулятор эвакуации для Blender. В трёхэтажном офисе можно проследить движение людей, сравнить маршруты и увидеть, как в модели меняется распространение дыма при разных условиях ветра. В комплект входит отдельный редактор планов для Windows.
 
