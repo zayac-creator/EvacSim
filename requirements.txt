@@ -1,0 +1,4 @@
+# Optional Python environment for experiments/equipment.py
+numpy==2.2.5
+catboost==1.2.10
+matplotlib==3.11.2

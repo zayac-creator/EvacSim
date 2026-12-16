@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+id = "evacplan"
+version = "0.42.1"
+name = "EvacSim"
+tagline = "Set up evacuation scenarios in the 3D View"
+maintainer = "EvacSim"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["3D View"]
+
+[permissions]
+files = "Read FDS data and export case files, reports and video"

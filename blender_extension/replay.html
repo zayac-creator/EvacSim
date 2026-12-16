@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvacSim · Разбор эвакуации</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1640px;padding:3vw;background:#0b1521;color:#ebf4ff;font:15px/1.5 system-ui,sans-serif}
+header,nav,footer,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.03em;margin:6px 0 18px}
+b,output{color:#69eccd;font-variant-numeric:tabular-nums}small,p,footer{color:#abc0d5}small{font-size:13px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px;margin:20px 0}
+section,nav,article{background:#122236;border:1px solid #293d51;border-radius:16px;padding:18px}
+button,select{font:inherit;border:0;border-radius:9px;padding:8px 13px;background:#233c54;color:inherit;cursor:pointer}
+button{background:#69eccd;color:#10273a;font-weight:650;min-width:106px}
+input{accent-color:#69eccd;vertical-align:middle}input[type=range]{flex:1;min-width:120px;cursor:pointer}
+canvas{display:block;width:100%;height:clamp(315px,45vh,560px);touch-action:none;cursor:grab}
+.row{justify-content:space-between}strong{font-size:21px}article{margin:18px 0}p{margin:7px 0}output{min-width:72px}
+</style>
+<header><b>EVACSIM　 /　 ЛАБОРАТОРИЯ</b><small>Учебная симуляция · локальный отчёт</small></header>
+<h1>Разбор эвакуации</h1>
+<nav><button id="play">▶ Пуск</button><output id="clock"></output><input id="time" type="range" min="0" step=".05" aria-label="Время">
+<select id="speed" aria-label="Темп"><option>1×</option><option selected>3×</option><option>8×</option></select>
+<select id="floor" aria-label="Этаж"><option value="">Все этажи</option></select><label><input id="lines" type="checkbox" checked> Следы</label></nav>
+<main></main>
+<footer><span style="color:#67d8ff">● Люди</span><span style="color:#69eccd">■ Выходы</span><span style="color:#ff774e">■ Огонь</span><span>■ Дым</span><span style="color:#ffc15c">● Без сознания</span><span>Поворот мышью · масштаб колесом</span></footer>
+<article><b>Итоги прогона</b></article>
+<small>Оценки зависят от сценария и принятых допущений. Геометрия показана схематично. Отчёт не подтверждает соответствие нормам.</small>
+<script>
+'use strict';
+const data=__PAYLOAD__, $=id=>document.getElementById(id), series=[data.before,data.after].filter(Boolean);
+const sec=v=>v==null?'—':v.toFixed(1)+' с', last=d=>d.arrivals.length?Math.max(...d.arrivals):null;
+const note=t=>{let p=document.createElement('p');p.textContent=t;document.querySelector('article').append(p)};
+const levels=[...new Set(series.flatMap(d=>d.levels))].sort((a,b)=>a-b);
+levels.forEach((v,i)=>$('floor').add(new Option('Уровень '+v+' м',v)));
+let time=0,yaw=-.48,tilt=.66,zoom=1,playing=false,stamp=0;
+let duration=Math.max(...series.map(d=>Math.max(d.duration,last(d)||0,...Object.values(d.fatal||{}),...(d.weather?.transfers||[]).map(r=>r[1]+2),...(d.weather?.glass||[]).map(r=>(r[5]??0)+2))));
+$('time').max=duration;
+let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity,zmin=Infinity,zmax=-Infinity;
+function extend(x,y,z){xmin=Math.min(xmin,x);ymin=Math.min(ymin,y);xmax=Math.max(xmax,x);ymax=Math.max(ymax,y);zmin=Math.min(zmin,z);zmax=Math.max(zmax,z)}
+for(let d of series){
+ d.external=new Set(d.weather?.outside||[]);
+ for(let [,trail] of d.weather?.trails||[])for(let [,x,y,z,h] of trail)extend(x,y,z+h);
+ for(let [a,b,c,e,l,h] of d.walls){extend(a,c,l);extend(b,e,h)}
+ for(let [,,path] of d.tracks) for(let [,x,y,z] of path) extend(x,y,z)
+}
+const views=series.map((d,i)=>{
+ let box=document.createElement('section');document.querySelector('main').append(box);
+ box.innerHTML='<div class="row"><b></b><strong></strong></div><canvas></canvas><div class="row"><small></small><small></small></div>';
+ box.querySelector('b').textContent=(series.length>1?(i?'ПОСЛЕ · ':'ДО · '):'')+d.name;
+ if(d.weather)box.querySelector('b').textContent+=' · '+d.weather.speed+' м/с · '+d.weather.direction+'°';
+ for(let [,end,a,b] of d.weather?.transfers||[])note(d.name+' · огонь через окно · этаж '+a+' → '+b+' · '+sec(end));
+ let avg=d.arrivals.length?d.arrivals.reduce((a,b)=>a+b)/d.arrivals.length:null;
+ let spans=box.querySelectorAll('small');spans[0].textContent='Среднее прибытие  '+sec(avg);spans[1].textContent='Последнее  '+sec(last(d));
+ note(d.name+'  ·  Дошли '+d.arrivals.length+' из '+d.total+'  ·  Доставлены с помощью '+d.rescues.filter(r=>r.delivered).length+'  ·  Средств тушения '+d.equipment);
+ for(let [name,dest] of d.tracks)if(!dest){
+   const state=d.fatal?.[name]!=null?'условная гибель':d.stats[name]?.down!=null?'потеря сознания':'маршрут не завершён';
+   note((d.labels?.[name]||name)+' · '+state);
+ }
+ let c=box.querySelector('canvas'),g=c.getContext('2d');
+ c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
+ c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.01;tilt=Math.min(1.56,Math.max(.15,tilt+e.movementY*.01));draw()}};
+ c.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(5,zoom*Math.exp(-.001*e.deltaY)));draw()};
+ return ()=>{
+ let w=c.clientWidth,h=c.clientHeight,k=devicePixelRatio;
+ if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){c.width=Math.round(w*k);c.height=Math.round(h*k)}
+ g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);
+ box.querySelector('strong').textContent=d.arrivals.filter(v=>v<=time).length+' / '+d.total;
+ let all=$('floor').value==='',f=+$('floor').value,z0=all?(zmin+zmax)/2:f+1;
+ let A=Math.cos(yaw),B=Math.sin(yaw),C=Math.sin(tilt),D=Math.cos(tilt),dx=xmax-xmin,dy=ymax-ymin;
+ let s=zoom*.92*Math.min(w/(Math.abs(A)*dx+Math.abs(B)*dy+1),h/((Math.abs(B)*dx+Math.abs(A)*dy)*C+(all?zmax-zmin:3)*D+1));
+ function at(x,y,z){x-=(xmin+xmax)/2;y-=(ymin+ymax)/2;return [w/2+s*(x*A-y*B),h/2+s*((x*B+y*A)*C-(z-z0)*D)]}
+ function visible(z){return all||Math.abs(z-f)<1.45}
+ function line(p,q,color,width){g.beginPath();g.moveTo(...p);g.lineTo(...q);g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+ for(let z of levels.filter(visible)){
+ for(let x=Math.ceil(xmin);x<=xmax;x+=Math.max(1,Math.ceil(dx/48)))line(at(x,ymin,z),at(x,ymax,z),'#739cbd22',1);
+ for(let y=Math.ceil(ymin);y<=ymax;y+=Math.max(1,Math.ceil(dy/48)))line(at(xmin,y,z),at(xmax,y,z),'#739cbd22',1)
+ }
+ for(let [a,b,u,v,l,r] of d.walls){
+ if(!all&&(l>f+2.6||r<f+.25))continue;
+ let x=(a+b)/2,y=(u+v)/2;
+ if(b-a>v-u)u=v=y;else a=b=x;
+ let p=at(a,u,l),q=at(b,v,l),P=at(a,u,r),Q=at(b,v,r);
+ g.beginPath();[p,q,Q,P].forEach(t=>g.lineTo(...t));g.fillStyle='#86b3d01f';g.fill();line(p,q,'#8baec8aa',1.5);line(P,Q,'#90aec36b',1)
+ }
+ for(let zone of d.weather?.zones||[]){
+ if(!visible(zone[0][2]))continue;
+ g.beginPath();zone.forEach(p=>g.lineTo(...at(...p)));g.closePath();g.fillStyle='#55edb859';g.fill();g.strokeStyle='#55edb8';g.stroke()
+ }
+ for(let [name,[x,y,z],[dx,dy],width,height,when,level] of d.weather?.glass||[]){
+ if(!visible(level))continue;
+ let age=when==null?-1:time-when;
+ const pt=(u,v)=>at(x+dx*u*width,y+dy*u*width,z+v*height);
+ if(age<0){
+ g.beginPath();for(let [u,v] of [[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]])g.lineTo(...pt(u,v));
+ g.closePath();g.fillStyle='#69d5ff77';g.fill();g.strokeStyle='#a0e8ff';g.stroke()
+ }else if(age<1){
+ for(let j=0;j<20;j++){
+ const u=(j%5-2)*(.2+age*.11),v=(Math.floor(j/5)-1.5)*.25-4.905*age*age/height;
+ if(v<-.5)continue;
+ line(pt(u-.05,v-.09),pt(u+.06,v+.05),'#c1f2ff',2)
+ }}
+ }
+ for(let [idx,[x,y,z,m,b,end]] of d.floor.entries()){
+ if(!visible(z)||time<Math.min(m??Infinity,b??Infinity))continue;
+ let fire=b!=null&&b<=time&&(end==null||end>time);
+ if(!fire&&(m==null||m>time||d.external.has(idx)))continue;
+ let [u,v]=at(x,y,z+(fire?.35:1.55)),r=Math.max(2,s*(fire?.25:.35));g.fillStyle=fire?'#ff754dd9':'rgba(187,202,216,'+Math.min(.16,.02+(time-m)*.01)/(1+Math.max(0,time-(end??1e9))*.08)+')';g.fillRect(u-r,v-r,r*2,r*2)
+ }
+ for(let [floorZ,trail] of d.weather?.trails||[]){
+ if(!visible(floorZ)||time<trail[0][0])continue;
+ for(let [t,x,y,z,h,r,density] of trail){
+ if(t>time)break;
+ let [u,v]=at(x,y,z+h),a=Math.max(1,s*r),color=g.createRadialGradient(u,v,0,u,v,a);
+ color.addColorStop(0,'rgba(215,230,245,'+density*(.62+.22*Math.cos(6*(time-t)))+')');
+ color.addColorStop(1,'rgba(171,195,222,0)');g.fillStyle=color;g.fillRect(u-a,v-a,2*a,2*a)
+ }}
+ for(let [start,end,a,b,path,stop] of d.weather?.transfers||[]){
+ if(time<start||time>=stop)continue;
+ for(let j=1;j<path.length && j/(path.length-1)<=(time-start)/(end-start);j++){
+ if(!all&&Math.abs(path[j][2]-f-1.6)>1.65)continue;
+ const p=at(...path[j-1]),q=at(...path[j]);line(p,q,'#ff5426',5+Math.sin(9*time-j));line(p,q,'#ffcf60',2)
+ }}
+ for(let [,p] of d.doors)if(visible(p[2])){let [x,y]=at(...p);g.fillStyle='#69eccd';g.fillRect(x-4,y-4,8,8)}
+ for(let [name,dest,path] of d.tracks){
+ if(!path.length)continue;
+ let [,x,y,z]=path[0];
+ for(let j=1;j<path.length&&path[j-1][0]<=time;j++){
+ let [t,a,b,l]=path[j],t0=path[j-1][0],r=t<=time?1:(time-t0)/(t-t0),p=at(x,y,z),show=visible(z);
+ x+=(a-x)*r;y+=(b-y)*r;z+=(l-z)*r;
+ if(show&&visible(z)&&$('lines').checked)line(p,at(x,y,z),'#60d7ff99',1.4)
+ }
+ if(!visible(z))continue;
+ let done=dest&&time>=path.at(-1)[0],down=d.stats[name]?.down;
+ let color=d.fatal?.[name]!=null&&time>=d.fatal[name]?'#ff526c':done?'#69eccd':down!=null&&time>=down?'#ffc15c':'#67d8ff';
+ line(at(x,y,z),at(x,y,z+.7),color,2);
+ g.beginPath();g.arc(...at(x,y,z+.95),3.7,0,Math.PI*2);g.fillStyle=color;g.fill()
+ }
+ }
+});
+if(data.changes)note(data.changes.join('  ·  '));
+for(let r of data.fires||[])note('Дополнительный очаг в исходном здании · XYZ ('+r.point.join(', ')+') м · не вышли '+r.missing+' · последнее прибытие '+(r.missing===data.before.total?'—':sec(r.last)));
+if(data.stats){
+ let v=data.stats.worst;
+ note('Из '+data.n+' быстрых расчётов очередей самый тяжёлый вариант № '+(v.id+1)+' с блокировкой «'+data.doors[v.door]+'» с '+sec(v.at)+'.');
+ data.stats.model.forEach((m,i)=>note(data.doors[i]+' · прогноз пикового ожидания '+sec(m.peak)+' · средняя абсолютная ошибка на отложенных сценариях '+sec(m.mae)));
+}
+for(let [n,count,mean,sim] of data.before.validate)note('Лестницы · '+n+' · выборка '+count+' · средняя скорость '+mean.toFixed(2)+' м/с · в исходной сцене '+sim.toFixed(2)+' м/с');
+function draw(){$('clock').textContent=sec(time);$('time').value=time;views.forEach(fn=>fn())}
+function toggle(){playing=!playing;$('play').textContent=playing?'Ⅱ Пауза':'▶ Пуск';if(playing){if(time>=duration)time=0;stamp=performance.now()}}
+function tick(now){if(playing){time=Math.min(duration,time+(now-stamp)*.001*parseFloat($('speed').value));stamp=now;draw();if(time>=duration)toggle()}requestAnimationFrame(tick)}
+$('time').oninput=e=>{time=+e.target.value;draw()};$('floor').onchange=$('lines').onchange=window.onresize=draw;$('play').onclick=toggle;
+draw();requestAnimationFrame(tick)
+</script></html>

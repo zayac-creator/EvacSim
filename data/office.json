@@ -1,0 +1,297 @@
+{
+  "building_id": "evacplan-office",
+  "source": "../EvacPlan-office-stairs.blend",
+  "source_sha256": "acde93ffe268101bfb2e78754def9fddee40e49a24e7bc696af1f72028ed0280",
+  "units": "m",
+  "label_source": "EvacPlan synthetic Blender scene",
+  "engine": "EvacPlan 0.15.0 walkthrough",
+  "markers": [
+    {
+      "id": "Безопасная зона · место сбора",
+      "kind": "SAFE_ZONE",
+      "position_xyz": [
+        2.4,
+        -7.95,
+        0.25
+      ]
+    },
+    {
+      "id": "Главный выход",
+      "kind": "EXIT",
+      "position_xyz": [
+        0.1,
+        -4.88,
+        0.9
+      ]
+    },
+    {
+      "id": "Эвакуационный выход",
+      "kind": "RESERVE",
+      "position_xyz": [
+        4.65,
+        -4.88,
+        0.9
+      ]
+    },
+    {
+      "id": "Технический выход",
+      "kind": "TECH",
+      "position_xyz": [
+        6.88,
+        -1.75,
+        0.9
+      ]
+    },
+    {
+      "id": "Возможный выход · открытое окно",
+      "kind": "WINDOW_EXIT",
+      "position_xyz": [
+        -4.7,
+        -4.87,
+        0.76
+      ]
+    },
+    {
+      "id": "Сотрудник у окна",
+      "kind": "PERSON",
+      "position_xyz": [
+        -3.0,
+        -3.9,
+        0.0
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Рабочее место · первый этаж",
+      "kind": "WORKPLACE",
+      "position_xyz": [
+        -3.05,
+        1.48,
+        0.0
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0,
+      "capacity": 1
+    },
+    {
+      "id": "Огнетушитель у входа",
+      "kind": "EXTINGUISHER",
+      "position_xyz": [
+        -1.2,
+        -4.15,
+        0.0
+      ],
+      "scenario_range_m": 2.0
+    },
+    {
+      "id": "Сотрудник 1.1",
+      "kind": "PERSON",
+      "position_xyz": [
+        0.45,
+        -3.65,
+        0.0
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 1.2",
+      "kind": "PERSON",
+      "position_xyz": [
+        3.7,
+        -2.0,
+        0.0
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 1.3",
+      "kind": "PERSON",
+      "position_xyz": [
+        3.3,
+        -2.0,
+        0.0
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 2.1",
+      "kind": "PERSON",
+      "position_xyz": [
+        -4.1,
+        1.2,
+        3.2
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 2.2",
+      "kind": "PERSON",
+      "position_xyz": [
+        -2.9,
+        -0.9,
+        3.2
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 2.3",
+      "kind": "PERSON",
+      "position_xyz": [
+        3.1,
+        1.2,
+        3.2
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 2.4",
+      "kind": "PERSON",
+      "position_xyz": [
+        4.4,
+        -1.3,
+        3.2
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 3.1",
+      "kind": "PERSON",
+      "position_xyz": [
+        -4.2,
+        -2.1,
+        6.4
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 3.2",
+      "kind": "PERSON",
+      "position_xyz": [
+        -2.8,
+        1.2,
+        6.4
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 3.3",
+      "kind": "PERSON",
+      "position_xyz": [
+        2.2,
+        0.1,
+        6.4
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Сотрудник 3.4",
+      "kind": "PERSON",
+      "position_xyz": [
+        4.6,
+        1.1,
+        6.4
+      ],
+      "occupants": 1,
+      "speed_m_s": 1.2,
+      "reaction_s": 0.0
+    },
+    {
+      "id": "Лестница · 2 → 1",
+      "kind": "STAIR",
+      "position_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "Лестница · 3 → 2",
+      "kind": "STAIR",
+      "position_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "blocked_kinds": [],
+      "occupants": 13,
+      "reached": 13,
+      "last_arrival_s": 70.797,
+      "by_exit": {
+        "Главный выход": 3,
+        "Эвакуационный выход": 2,
+        "Технический выход": 0,
+        "Возможный выход · открытое окно": 0,
+        "Безопасная зона · место сбора": 8
+      }
+    },
+    {
+      "blocked_kinds": [
+        "EXIT"
+      ],
+      "occupants": 13,
+      "reached": 13,
+      "last_arrival_s": 70.797,
+      "by_exit": {
+        "Эвакуационный выход": 5,
+        "Технический выход": 0,
+        "Возможный выход · открытое окно": 0,
+        "Безопасная зона · место сбора": 8
+      }
+    },
+    {
+      "blocked_kinds": [
+        "RESERVE"
+      ],
+      "occupants": 13,
+      "reached": 13,
+      "last_arrival_s": 70.797,
+      "by_exit": {
+        "Главный выход": 5,
+        "Технический выход": 0,
+        "Возможный выход · открытое окно": 0,
+        "Безопасная зона · место сбора": 8
+      }
+    },
+    {
+      "blocked_kinds": [
+        "EXIT",
+        "RESERVE"
+      ],
+      "occupants": 13,
+      "reached": 13,
+      "last_arrival_s": 70.797,
+      "by_exit": {
+        "Технический выход": 3,
+        "Возможный выход · открытое окно": 2,
+        "Безопасная зона · место сбора": 8
+      }
+    }
+  ]
+}

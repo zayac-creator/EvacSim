@@ -1,0 +1,1 @@
+Для двух ПК скопируйте папку. На первом выполните python ensemble.py 1 2, на втором python ensemble.py 2 2. Соберите part-*.json рядом с input.json и выполните python ensemble.py merge. В Blender загрузите input.json с частями. Для N машин укажите номер от 1 до N и N. Нужен Python 3.10+ без пакетов.
