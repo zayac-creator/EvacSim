@@ -41,7 +41,7 @@ def estimate(node, row):
 
 
 def acoustic():
-    with ZipFile(DATA / "acoustic-v1.zip") as archive:
+    with ZipFile(DATA / "acoustic" / "acoustic-v1.zip") as archive:
         name = next(n for n in archive.namelist() if n.endswith(".arff"))
         raw = archive.read(name).decode().split("@DATA")[1].strip()
     rows = [[float(size), FUELS.index(fuel), *map(float, rest)]
@@ -76,7 +76,7 @@ def acoustic():
 def behavior():
     groups = {}
     errors = []
-    with ZipFile(DATA / "EvacuationSimulationDataset.zip") as archive:
+    with ZipFile(DATA / "evacuation" / "EvacuationSimulationDataset.zip") as archive:
         for profile in ["FirstTimeVisitors", "RegularVisitors", "Staff"]:
             folder = f"dataset/Experiment_02/{profile}/"
             params = archive.read(folder+"Parameters.txt").decode()
