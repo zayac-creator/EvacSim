@@ -1,4 +1,4 @@
-"""Run in Blender background with EvacPlan-Rescue/Office-Rescue.blend."""
+"""Run in Blender background with Versions/EvacPlan-Rescue/Office-Rescue.blend."""
 
 import sys
 import tempfile

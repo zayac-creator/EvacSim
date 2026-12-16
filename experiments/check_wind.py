@@ -1,4 +1,4 @@
-"""Blender background test with EvacPlan-Street/Office-Street.blend."""
+"""Blender background test with Versions/EvacPlan-Street/Office-Street.blend."""
 
 import sys
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Blender background test with EvacPlan-Theta/Office-Theta.blend."""
+"""Blender background test with Versions/EvacPlan-Theta/Office-Theta.blend."""
 
 import sys
 import tempfile

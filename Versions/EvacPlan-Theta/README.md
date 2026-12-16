@@ -24,7 +24,7 @@
 Из корня проекта с Blender в PATH выполните
 
 ```powershell
-blender -b --factory-startup EvacPlan-Theta/Office-Theta.blend --python-exit-code 1 --python experiments/check_theta.py
+blender -b --factory-startup Versions/EvacPlan-Theta/Office-Theta.blend --python-exit-code 1 --python experiments/check_theta.py
 ```
 
 Проверяются прямой путь и обход стола, дистанции между людьми, соответствие точек ячейкам пожара, непроходимая перегородка, свободная диагональ, обход дыма, огня и занятого участка.

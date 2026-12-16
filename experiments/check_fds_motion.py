@@ -111,7 +111,7 @@ owners = ep.fds_motion.bind(
 assert owners == {0: 0, 3: 0}
 
 # Real FDS output, not the controlled time series used above.
-example = Path(__file__).resolve().parents[1] / "EvacPlan-FDS-demo"
+example = Path(__file__).resolve().parents[1] / "Versions/EvacPlan-FDS-demo"
 with bpy.data.libraries.load(str(example / "EvacPlan-FDS.blend")) as (src, dst):
     dst.scenes = src.scenes[:1]
 scene = dst.scenes[0]

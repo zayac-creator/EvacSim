@@ -25,5 +25,5 @@
 Из корня проекта с Blender в PATH выполните
 
 ```powershell
-blender -b --factory-startup EvacPlan-Smoke/Office-Smoke.blend --python-exit-code 1 --python experiments/check_smoke_response.py
+blender -b --factory-startup Versions/EvacPlan-Smoke/Office-Smoke.blend --python-exit-code 1 --python experiments/check_smoke_response.py
 ```

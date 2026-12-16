@@ -1,4 +1,4 @@
-"""Run with blender -b --factory-startup EvacPlan-Wind/Office-Wind.blend."""
+"""Run with blender -b --factory-startup Versions/EvacPlan-Wind/Office-Wind.blend."""
 
 import sys
 from pathlib import Path

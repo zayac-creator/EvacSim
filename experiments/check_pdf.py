@@ -1,4 +1,4 @@
-"""Blender background test with EvacPlan-Rescue/Office-Rescue.blend."""
+"""Blender background test with Versions/EvacPlan-Rescue/Office-Rescue.blend."""
 from pathlib import Path
 import sys
 import tempfile

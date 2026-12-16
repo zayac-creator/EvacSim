@@ -25,5 +25,5 @@
 ## Автоматическая проверка
 
 ```powershell
-blender -b --factory-startup EvacPlan-Rescue/Office-Rescue.blend --python-exit-code 1 --python experiments/check_rescue.py
+blender -b --factory-startup Versions/EvacPlan-Rescue/Office-Rescue.blend --python-exit-code 1 --python experiments/check_rescue.py
 ```

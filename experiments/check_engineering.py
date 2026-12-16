@@ -67,7 +67,7 @@ assert math.isclose(series[1][-1], 0.5) and series[2][-1] == 4.0
 assert math.isclose(engineering.sample(series, 3)[0], 0.3)
 assert math.isclose(engineering.sample(series, 9)[0], 0.5)
 
-demo = root / "EvacPlan-Auto-Office"
+demo = root / "Versions/EvacPlan-Auto-Office"
 bpy.ops.wm.open_mainfile(filepath=str(demo / "Auto-Office.blend"))
 scene = bpy.context.scene
 key = scene.as_pointer()

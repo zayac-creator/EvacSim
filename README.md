@@ -2,7 +2,7 @@
 
 Учебный симулятор эвакуации для Blender. В трёхэтажном офисе можно проследить движение людей, сравнить маршруты и увидеть, как в модели меняется распространение дыма при разных условиях ветра. В комплект входит отдельный редактор планов для Windows.
 
-**Быстрый просмотр без установки.** Скачайте проект и откройте [Glass.html](EvacPlan-Glass/Glass.html) в браузере. Для сравнения двух планировок откройте [Compare.html](EvacPlan-Audit/Compare.html). Оба файла содержат готовые результаты.
+**Быстрый просмотр без установки.** Скачайте проект и откройте [Glass.html](Versions/EvacPlan-Glass/Glass.html) в браузере. Для сравнения двух планировок откройте [Compare.html](Versions/EvacPlan-Audit/Compare.html). Оба файла содержат готовые результаты.
 
 ## Функционал версии 0.1.0
 
@@ -19,14 +19,14 @@
 
 ### Пример сравнения планировок
 
-В [демонстрационном аудите](EvacPlan-Audit/README.md) в копии офиса добавили выход и расширили проход. В обоих вариантах до места сбора добрались **11 из 13 человек**. Среднее время среди дошедших изменилось с 55,86 до 55,70 секунды. Поэтому при сравнении стоит смотреть и на время, и на тех, кто остался в здании.
+В [демонстрационном аудите](Versions/EvacPlan-Audit/README.md) в копии офиса добавили выход и расширили проход. В обоих вариантах до места сбора добрались **11 из 13 человек**. Среднее время среди дошедших изменилось с 55,86 до 55,70 секунды. Поэтому при сравнении стоит смотреть и на время, и на тех, кто остался в здании.
 
 ## Запуск в Blender
 
 1. Скачайте [evacsim-0.1.0.zip](evacsim-0.1.0.zip) и оставьте этот архив запакованным.
 2. В Blender откройте **Edit → Preferences → Add-ons → меню → Install from Disk**, выберите архив и включите EvacSim.
-3. Откройте [Office-Glass.blend](EvacPlan-Glass/Office-Glass.blend). В окне 3D нажмите **N → EvacSim → Запустить эвакуацию**.
-4. Сравните сцены «01 · Штиль» и «02 · Боковой ветер». В [описании примера](EvacPlan-Glass/README.md) указаны ракурс, контрольные моменты и ограничения модели.
+3. Откройте [Office-Glass.blend](Versions/EvacPlan-Glass/Office-Glass.blend). В окне 3D нажмите **N → EvacSim → Запустить эвакуацию**.
+4. Сравните сцены «01 · Штиль» и «02 · Боковой ветер». В [описании примера](Versions/EvacPlan-Glass/README.md) указаны ракурс, контрольные моменты и ограничения модели.
 
 В манифесте указана минимальная версия Blender 4.2. Для готовых сцен рекомендуется Blender 5.3. В названиях файлов и внутреннем идентификаторе расширения сохранено имя EvacPlan для совместимости. Номера версий в архивных описаниях относятся к исходным экспериментам.
 
@@ -34,10 +34,10 @@
 
 | Задача | Файлы |
 | --- | --- |
-| Сравнить изменения в здании | [Аудит офиса](EvacPlan-Audit/README.md) и [отчёты PDF](EvacPlan-Reports/) |
-| Изучить движение людей | [Маршруты](EvacPlan-Theta/README.md), [реакция на дым](EvacPlan-Smoke/README.md), [помощь участникам](EvacPlan-Rescue/README.md) |
-| Изменить условия снаружи | [Улица](EvacPlan-Street/README.md), [ветер](EvacPlan-Wind/README.md), [фасад](EvacPlan-Facade/README.md) |
-| Посмотреть входные данные | [Демонстрация FDS](EvacPlan-FDS-demo/), [пример офиса](EvacPlan-Auto-Office/README.md) |
+| Сравнить изменения в здании | [Аудит офиса](Versions/EvacPlan-Audit/README.md) и [отчёты PDF](Versions/EvacPlan-Reports/) |
+| Изучить движение людей | [Маршруты](Versions/EvacPlan-Theta/README.md), [реакция на дым](Versions/EvacPlan-Smoke/README.md), [помощь участникам](Versions/EvacPlan-Rescue/README.md) |
+| Изменить условия снаружи | [Улица](Versions/EvacPlan-Street/README.md), [ветер](Versions/EvacPlan-Wind/README.md), [фасад](Versions/EvacPlan-Facade/README.md) |
+| Посмотреть входные данные | [Демонстрация FDS](Versions/EvacPlan-FDS-demo/), [пример офиса](Versions/EvacPlan-Auto-Office/README.md) |
 | Воспроизвести эксперименты | [Методика](docs/development.md), [модели](blender_extension/MODELS.md), [данные](data/README.md) |
 
 ## Разработка
@@ -45,7 +45,7 @@
 Команды выполняются из корня проекта. Исходники расширения находятся в [blender_extension](blender_extension/). Для проверки сцены через Blender из PATH выполните
 
 ```sh
-blender -b --factory-startup --disable-autoexec EvacPlan-Glass/Office-Glass.blend --python-exit-code 1 --python experiments/check_glass.py
+blender -b --factory-startup --disable-autoexec Versions/EvacPlan-Glass/Office-Glass.blend --python-exit-code 1 --python experiments/check_glass.py
 ```
 
 При успешной проверке в журнале появится `GLASS OK`. Для сборки изменённого расширения упакуйте содержимое папки `blender_extension` без кэшей в ZIP. Файлы `blender_manifest.toml` и `__init__.py` должны лежать в корне архива.
