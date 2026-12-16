@@ -1,3 +1,5 @@
+[Выбор дополнительных выходов в EvacSim 0.1.2](../models/exits/) · [600 планов](../data/exit-cv/)
+
 # Данные EvacSim
 
 ## Датасеты EvacSim

@@ -1050,6 +1050,11 @@ class EvacPlanSimulationSettings(PropertyGroup):
     fds_autoplay: BoolProperty(name="Запускать людей после FDS",default=True)
     detailed: BoolProperty(name="Потоки, очереди и материалы",default=True)
     experiments: IntProperty(name="Прогонов на вариант",default=100,min=100,max=3000)
+    exit_predictor: EnumProperty(name="Модель выходов", items=[
+        ("auto","Авто · по кросс-валидации","Использовать победителя сравнения"),
+        ("catboost","CatBoost","Градиентный бустинг"),
+        ("ridge","Ridge Regression","Линейная регрессия"),
+        ("knn","k-NN","Пять ближайших соседей")],default="auto")
     show_tools: BoolProperty(name="Предложить и оборудование",default=False)
     playhead: FloatProperty(name="Перемотка", min=0, max=1, subtype="FACTOR", get=get_playhead, set=set_playhead,
                             options={"SKIP_SAVE"}, description="Перемотка ставит просмотр на паузу")

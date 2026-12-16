@@ -1,4 +1,6 @@
-# EvacSim 0.1.1
+# EvacSim 0.1.2
+
+[Выбор дополнительного выхода](models/exits/) · [График сравнения](models/exits.png)
 
 [EvacSim на GitHub](https://github.com/zayac-creator/EvacSim) · [Датасеты](data/) · [Обученные модели](models/) · [Автор](https://github.com/zayac-creator)
 
@@ -6,7 +8,7 @@
 
 **Быстрый просмотр без установки.** Скачайте проект и откройте [Glass.html](Versions/EvacPlan-Glass/Glass.html) в браузере. Для сравнения двух планировок откройте [Compare.html](Versions/EvacPlan-Audit/Compare.html). Оба файла содержат готовые результаты.
 
-## Функционал версии 0.1.1
+## Функционал версии 0.1.2
 
 | Задача | Что можно сделать |
 | --- | --- |
@@ -25,7 +27,7 @@
 
 ## Запуск в Blender
 
-1. Скачайте [evacsim-0.1.1.zip](evacsim-0.1.1.zip) и оставьте этот архив запакованным.
+1. Скачайте [evacsim-0.1.2.zip](evacsim-0.1.2.zip) и оставьте этот архив запакованным.
 2. В Blender откройте **Edit → Preferences → Add-ons → меню → Install from Disk**, выберите архив и включите EvacSim.
 3. Откройте [Office-Glass.blend](Versions/EvacPlan-Glass/Office-Glass.blend). В окне 3D нажмите **N → EvacSim → Запустить эвакуацию**.
 4. Сравните сцены «01 · Штиль» и «02 · Боковой ветер». В [описании примера](Versions/EvacPlan-Glass/README.md) указаны ракурс, контрольные моменты и ограничения модели.
@@ -64,6 +66,7 @@ dotnet run --project EvacPlan.csproj
 ```sh
 python -m pip install -r requirements.txt
 python experiments/train_equipment_cv.py
+python experiments/train_exits.py
 python models/sync.py
 python models/compare.py
 ```

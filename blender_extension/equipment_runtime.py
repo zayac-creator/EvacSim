@@ -4,10 +4,11 @@ from heapq import nsmallest
 from struct import pack, unpack
 
 
-def score(entry, x):
+def score(entry, x, *, coverage=True):
     m = entry["model"]
     if entry["method"] == "catboost":
-        a = unpack("4f", pack("4f", *x))
+        fmt = f"{len(x)}f"
+        a = unpack(fmt, pack(fmt, *x))
         total = 0.0
         for splits, leaves in m["trees"]:
             index = 0
@@ -29,4 +30,4 @@ def score(entry, x):
             result = sum(m["scores"][i] for i, _ in neighbors) / 5
         else:
             raise ValueError(entry["method"])
-    return min(1.0, max(0.0, result))
+    return min(1.0, max(0.0, result)) if coverage else result

@@ -13,6 +13,7 @@ from . import building_fire, ranking, equipment_runtime
 equipment_models = json.loads(Path(__file__).with_name("equipment.json").read_text())
 
 model = json.loads(Path(__file__).with_name("exit_model.json").read_text())
+METHODS = {"catboost": "CatBoost", "ridge": "Ridge Regression", "knn": "k-NN"}
 results = {}
 
 
@@ -130,6 +131,8 @@ def analyse(context):
         for start in assembly:
             reachable.update(field(graph, points, unit, start, blocked | set(indoor)))
         outside = {k: p for k, p in outside.items() if k in reachable}
+    method = model["selected"] if cfg.exit_predictor == "auto" else cfg.exit_predictor
+    predictor = model["models"][method]
     options = []
     for axis, edge, sign, lo, hi in (
         (0, x0, -1, y0, y1),
@@ -184,7 +187,7 @@ def analyse(context):
             extra = costs(a)
             if any(d > 1e5 for d in extra):
                 continue
-            value = ranking.score(model, ranking.features(table, extra))
+            value = equipment_runtime.score(predictor, ranking.features(table, extra), coverage=False)
             options.append(dict(xyz=tuple(p), axis=axis, value=value, distances=extra, landing=landing))
     if any(opt["landing"] for opt in options):
         options = [opt for opt in options if opt["landing"]]
@@ -285,6 +288,7 @@ def analyse(context):
                speeds=[o.evacplan_marker.walking_speed for o,k in queues],
                delays=[personal_delay(scene,o.evacplan_marker) for o,k in queues])
     return dict(
+        method=method,
         base=values[0],
         batch=batch,
         choices=shortlist,
@@ -377,10 +381,14 @@ def panel(box, scene):
     cfg = scene.evacplan_simulation
     box.prop(cfg, "ground_level")
     box.prop(cfg, "experiments")
+    box.prop(cfg, "exit_predictor")
     box.prop(cfg, "show_tools")
     box.operator("evacplan.design", icon="LIGHT")
     plan = results.get(scene.as_pointer())
     if plan:
+        box.label(text=f"Отбор мест · {METHODS[plan['method']]}")
+        if plan["method"] != (model["selected"] if cfg.exit_predictor == "auto" else cfg.exit_predictor):
+            box.label(text="Повторите анализ для новой модели", icon="INFO")
         box.label(text=f"{plan['n']} прогонов · {plan['total']} из {plan['population']} чел.")
         if plan["total"] != plan["population"]:
             box.label(text="Только с подходом изнутри здания")
