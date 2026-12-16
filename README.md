@@ -1,12 +1,23 @@
 # EvacSim 0.1.2
 
-[Выбор дополнительного выхода](models/exits/) · [График сравнения](models/exits.png)
+[![Скачать последнюю версию EvacSim](docs/download.svg)](https://github.com/zayac-creator/EvacSim/releases/latest/download/EvacSim.zip)
+
+[Инструкция по установке и первому запуску](#запуск-в-blender) · [Скачать EvacSim 0.1.2](https://github.com/zayac-creator/EvacSim/raw/refs/heads/main/evacsim-0.1.2.zip) · [Все релизы](https://github.com/zayac-creator/EvacSim/releases)
 
 [EvacSim на GitHub](https://github.com/zayac-creator/EvacSim) · [Датасеты](data/) · [Обученные модели](models/) · [Автор](https://github.com/zayac-creator)
 
 Учебный симулятор эвакуации для Blender. В трёхэтажном офисе можно проследить движение людей, сравнить маршруты и увидеть, как в модели меняется распространение дыма при разных условиях ветра. В комплект входит отдельный редактор планов для Windows.
 
 **Быстрый просмотр без установки.** Скачайте проект и откройте [Glass.html](Versions/EvacPlan-Glass/Glass.html) в браузере. Для сравнения двух планировок откройте [Compare.html](Versions/EvacPlan-Audit/Compare.html). Оба файла содержат готовые результаты.
+
+## Выбор дополнительного выхода
+
+В версии 0.1.2 можно сравнить три модели на одном здании. Откройте **N → EvacSim → Новые выходы · ИИ**, выберите Ridge, k-NN или CatBoost в поле **«Модель выходов»** и нажмите **«ИИ-анализ здания»**. После смены модели повторите анализ. В автоматическом режиме используется CatBoost.
+
+- [Обученные модели](https://github.com/zayac-creator/EvacSim/tree/main/models/exits)
+- [График сравнения моделей](https://github.com/zayac-creator/EvacSim/blob/main/models/exits.png)
+- [Датасет](https://github.com/zayac-creator/EvacSim/tree/main/data/exit-cv)
+- [Код обучения](https://github.com/zayac-creator/EvacSim/blob/main/experiments/train_exits.py)
 
 ## Функционал версии 0.1.2
 
@@ -27,9 +38,9 @@
 
 ## Запуск в Blender
 
-1. Скачайте [evacsim-0.1.2.zip](evacsim-0.1.2.zip) и оставьте этот архив запакованным.
+1. Скачайте [архив расширения](https://github.com/zayac-creator/EvacSim/releases/latest/download/EvacSim.zip) и оставьте этот архив запакованным.
 2. В Blender откройте **Edit → Preferences → Add-ons → меню → Install from Disk**, выберите архив и включите EvacSim.
-3. Откройте [Office-Glass.blend](Versions/EvacPlan-Glass/Office-Glass.blend). В окне 3D нажмите **N → EvacSim → Запустить эвакуацию**.
+3. Откройте [Office-Glass.blend](https://github.com/zayac-creator/EvacSim/releases/latest/download/Office-Glass.blend). В окне 3D нажмите **N → EvacSim → Запустить эвакуацию**.
 4. Сравните сцены «01 · Штиль» и «02 · Боковой ветер». В [описании примера](Versions/EvacPlan-Glass/README.md) указаны ракурс, контрольные моменты и ограничения модели.
 
 В манифесте указана минимальная версия Blender 4.2. Для готовых сцен рекомендуется Blender 5.3. В названиях файлов и внутреннем идентификаторе расширения сохранено имя EvacPlan для совместимости. Номера версий в архивных описаниях относятся к исходным экспериментам.
