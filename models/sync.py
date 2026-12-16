@@ -4,7 +4,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SOURCES = {
-    "equipment.json": "data/equipment-pilot/models.json",
+    "equipment.json": "blender_extension/equipment.json",
     "exit_model.json": "blender_extension/exit_model.json",
     "scenario_models.json": "blender_extension/scenario_models.json",
     "queues.json": "Versions/EvacPlan-Audit/Batch/model.json",

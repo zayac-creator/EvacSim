@@ -8,7 +8,9 @@ from statistics import mean
 import bpy
 from mathutils import Vector
 
-from . import building_fire, ranking
+from . import building_fire, ranking, equipment_runtime
+
+equipment_models = json.loads(Path(__file__).with_name("equipment.json").read_text())
 
 model = json.loads(Path(__file__).with_name("exit_model.json").read_text())
 results = {}
@@ -237,8 +239,8 @@ def analyse(context):
             def estimate(k):
                 p = points[k]
                 d = [(abs(q.x - p.x) + abs(q.y - p.y)) * unit for q in starts]
-                return ranking.score(
-                    model["equipment"][kind],
+                return equipment_runtime.score(
+                    equipment_models[kind],
                     [min(d) / r, mean(d) / r, sum(v <= r for v in d) / len(d), min(len(graph[k]), 4) / 4],
                 )
 

@@ -8,10 +8,10 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parent / "data/equipment-pilot/metrics.json"
+DATA = HERE.parent / "data/equipment-cv/metrics.json"
 NAMES = {"extinguisher": "Огнетушитель", "hose": "Пожарный кран", "sprinkler": "Спринклер"}
 METHODS = {"ridge": "Ridge Regression", "knn": "k-NN", "catboost": "CatBoost"}
-SPLITS = [("validation", "Проверка", "#3855BB"), ("test_by_method", "Тест", "#008575")]
+SPLITS = [("validation", "CV × 5", "#3855BB"), ("test_by_method", "Тест", "#008575")]
 INK = "#132B43"
 
 
@@ -35,7 +35,8 @@ def draw(kind, metrics):
         left = .225 + j*.39
         label(left, .707, title, 13, weight="bold")
         ax = fig.add_axes([left, .19, .35, .47])
-        ax.set(xlim=(0, 13.5), ylim=(-.5, 2.5), xticks=range(0, 13, 3), yticks=[])
+        step = {"extinguisher": 1, "hose": 2, "sprinkler": .25}[kind]
+        ax.set(xlim=(0, 7*step), ylim=(-.5, 2.5), xticks=[i*step for i in range(6)], yticks=[])
         ax.spines[:].set_visible(False)
         ax.tick_params(length=0, colors="#50657B", labelsize=11)
         ax.set_axisbelow(True)
@@ -49,9 +50,9 @@ def draw(kind, metrics):
                 ax.barh(y, value, height=.235, color=color)
                 if value == 0:
                     ax.scatter(0, y, s=25, color=color, clip_on=False)
-                text = f"{value:.3f}".replace(".", ",") if j else f"{value:g}"
-                ax.text(value+.22, y, text, color=color, va="center", weight="bold", fontsize=11)
-    label(.035, .058, "Меньше — лучше     •     40 планов для обучения     /     10 для проверки     /     10 для теста", 12, "#42586D")
+                text = f"{value:.3f}".replace(".", ",")
+                ax.text(value+.1*step, y, text, color=color, va="center", weight="bold", fontsize=11)
+    label(.035, .058, "Меньше — лучше     •     480 планов для кросс-валидации     /     120 для теста", 12, "#42586D")
     fig.savefig(HERE / f"{kind}.png", dpi=160)
     plt.close(fig)
 

@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "evacplan"
-version = "0.1.0"
+version = "0.1.1"
 name = "EvacSim"
 tagline = "Set up evacuation scenarios in the 3D View"
 maintainer = "EvacSim"
