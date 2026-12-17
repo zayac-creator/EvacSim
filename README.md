@@ -4,7 +4,7 @@ EvacSim — учебное расширение для Blender, которое �
 
 [![Скачать последнюю версию EvacSim](docs/download.svg)](https://github.com/zayac-creator/EvacSim/releases/latest/download/EvacSim.zip)
 
-[Инструкция по установке](#запуск-в-blender) · [Что нового в версии 0.1.3](https://github.com/zayac-creator/EvacSim/releases/tag/v0.1.3) · [Все версии](https://github.com/zayac-creator/EvacSim/releases)
+[Инструкция по установке](#запуск-в-blender) · [Что нового в версии 0.1.3](https://github.com/zayac-creator/EvacSim/releases/tag/v0.1.3) · [Все версии](https://github.com/zayac-creator/EvacSim/releases) · [Датасеты](data/) · [Модели](models/)
 
 ## Запуск в Blender
 
